@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["*"],
+    "method": ["GET", "PUT", "POST", "OPTIONS", "HEAD"],
+    "responseHeader": ["Content-Type", "x-goog-resumable", "Content-Range"],
+    "maxAgeSeconds": 3600
+  }
+]

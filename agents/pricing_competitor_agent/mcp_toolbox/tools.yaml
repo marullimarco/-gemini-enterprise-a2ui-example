@@ -1,0 +1,32 @@
+sources:
+  generic-bq-source:
+    kind: bigquery
+    project: ${GOOGLE_CLOUD_PROJECT}
+    
+  generic-firestore-source:
+    kind: firestore
+    project: ${GOOGLE_CLOUD_PROJECT}
+    database: "generic-demo"
+
+tools:
+  get_pricing_comparison:
+    kind: bigquery-sql
+    source: generic-bq-source
+    description: Get pricing data for Nutella products for both our shop and competitors from BigQuery.
+    statement: |
+      SELECT 
+        store, 
+        title, 
+        price, 
+        zip_code, 
+        county_name 
+      FROM 
+        `${GOOGLE_CLOUD_PROJECT}.gemini_enterprise.pricing_data` 
+      WHERE 
+        title LIKE CONCAT('%', @title_query, '%')
+    parameters:
+      - name: title_query
+        type: string
+        description: The product title or keyword to filter by (e.g. 'Nutella').
+        required: true
+

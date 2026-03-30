@@ -1,0 +1,7 @@
+{
+  "displayName": "Generic Pricing Competitor Agent",
+  "description": "Analyzes product pricing.",
+  "a2aAgentDefinition": {
+    "jsonAgentCard": "{\"url\": \"https://${SERVICE_URL}/\", \"name\": \"Generic Pricing Competitor Agent\", \"description\": \"Analyzes product pricing.\", \"version\": \"1.0.0\", \"protocolVersion\": \"2.0.0\", \"defaultInputModes\": [\"text/plain\"], \"defaultOutputModes\": [\"text/plain\"], \"capabilities\": {\"streaming\": true}, \"skills\": [{\"id\": \"ask-data-insights\", \"name\": \"Ask Data Insights\", \"description\": \"Interrogate BigQuery tables for inventory and PO analysis.\", \"tags\": [\"inventory\", \"data\", \"analysis\"], \"inputModes\": [\"text/plain\"], \"outputModes\": [\"text/plain\"]}]}"
+  }
+}

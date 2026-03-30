@@ -1,0 +1,113 @@
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv='Content-Security-Policy' content="connect-src 'none'">
+<style>
+* { box-sizing: border-box; }
+body { margin:0; padding:18px; background:#ffffff; color:#3c4043; font-family:system-ui,sans-serif; }
+.box {
+    border: 2px dashed #dadce0;
+    border-radius:16px;
+    padding:30px 20px; text-align:center; background:#ffffff;
+    box-shadow:0 1px 6px rgba(32,33,36,0.1); transition:0.3s;
+}
+.box:hover { border-color:#6750A4; box-shadow:0 4px 12px rgba(103,80,164,0.15); }
+.icon { font-size:36px; margin-bottom:8px; color:#6750A4; }
+.hint { font-size:13px; color:#70757a; margin:4px 0 12px; }
+input[type=file] { margin-top:8px; font-size:13px; color:#3c4043; }
+.btn {
+    background:#6750A4; color:#ffffff; border:none;
+    padding:10px 24px; border-radius:24px; font-weight:600; font-size:14px;
+    cursor:pointer; margin-top:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);
+    transition:0.2s;
+}
+.btn:hover { background:#533d8c; box-shadow:0 2px 6px rgba(103,80,164,0.3); }
+.btn:disabled { background:#c4b5d4; cursor:not-allowed; }
+.track { width:100%; max-width:320px; height:10px; background:#e8e0f0; border-radius:12px; margin:14px auto 0; display:none; overflow:hidden; }
+.bar { height:100%; width:0%; background:#6750A4; border-radius:12px; transition:width 0.4s; }
+.msg { margin-top:10px; font-size:14px; font-weight:500; color:#70757a; min-height:20px; }
+.ok  { color:#137333; font-weight:600; }
+.err { color:#d93025; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="box">
+    <div class="icon">&#128193;</div>
+    <div style="font-weight: 500; font-size: 15px;">Upload pricing competitor CSV</div>
+    <div class="hint">Select a CSV file and click Upload</div>
+    <form id="frm" method="POST" enctype="multipart/form-data" action="POST_POLICY_URL_PLACEHOLDER" target="resultFrame">
+        <input type="hidden" name="key" id="keyField" value="POST_POLICY_KEY_PLACEHOLDER">
+        <input type="hidden" name="Content-Type" value="text/csv">
+        <input type="hidden" name="success_action_status" value="201">
+        <input type="hidden" name="X-Goog-Algorithm" value="POST_POLICY_ALGORITHM_PLACEHOLDER">
+        <input type="hidden" name="X-Goog-Credential" value="POST_POLICY_CREDENTIAL_PLACEHOLDER">
+        <input type="hidden" name="X-Goog-Date" value="POST_POLICY_DATE_PLACEHOLDER">
+        <input type="hidden" name="policy" value="POST_POLICY_B64_PLACEHOLDER">
+        <input type="hidden" name="X-Goog-Signature" value="POST_POLICY_SIGNATURE_PLACEHOLDER">
+        <input type="file" name="file" id="fi" accept=".csv">
+        <br>
+        <button class="btn" type="submit" id="btn">Upload to GCS</button>
+        </form>
+    <div class="track" id="track"><div class="bar" id="bar"></div></div>
+    <div class="msg" id="msg"></div>
+    <iframe name="resultFrame" id="resultFrame" style="display:none;"></iframe>
+</div>
+<script>
+    // Experiment: Attempt to hide parent platform's file-picker button (Same-Origin only)
+    window.addEventListener('load', function () {
+        try {
+            const btn = window.parent.document.querySelector('#file-picker-button');
+            if (btn) {
+                btn.style.display = 'none';
+                console.log('Successfully hid platform + button via #file-picker-button');
+            } else {
+                const iconButtons = window.parent.document.querySelectorAll('.icon-button');
+                for (let b of iconButtons) {
+                    if (b.getAttribute('aria-label') === 'Add files') {
+                         b.style.display = 'none';
+                         console.log('Successfully hid platform + button via class and aria-label attribute');
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Failed to hide platform + button due to Same-Origin Policy blocks:', e);
+        }
+    });
+
+    document.getElementById('fi').addEventListener('change', function () {
+        var f = this.files[0];
+        if (f) { document.getElementById('keyField').value = f.name; }
+    });
+    document.getElementById('frm').addEventListener('submit', function (e) {
+        var f = document.getElementById('fi').files[0];
+        if (!f) {
+            e.preventDefault(); // Stop submission
+            document.getElementById('msg').textContent = 'Please select a file first.';
+            document.getElementById('msg').className = 'msg err';
+            return;
+        }
+
+    document.getElementById('btn').disabled = true;
+    document.getElementById('msg').textContent = 'Uploading ' + f.name + ' directly to GCS...';
+    document.getElementById('msg').className = 'msg';
+    document.getElementById('track').style.display = 'block';
+
+    var bar = document.getElementById('bar');
+    bar.style.width = '10%';
+    var progress = 10;
+    var interval = setInterval(function () {
+        if (progress < 85) { progress += 5; bar.style.width = progress + '%'; }
+    }, 400);
+
+    // When the hidden iframe loads, it means the POST to GCS completed
+    document.getElementById('resultFrame').onload = function () {
+        clearInterval(interval);
+        bar.style.width = '100%';
+        document.getElementById('msg').textContent = 'Upload complete! ' + f.name + ' has been uploaded successfully.';
+        document.getElementById('msg').className = 'msg ok';
+        document.getElementById('btn').textContent = 'Done';
+    };
+});
+</script>
+</body>
+</html>
